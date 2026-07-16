@@ -1,0 +1,15 @@
+from typing import List, TypedDict
+from langchain_core.documents import Document
+
+class AgentState(TypedDict):
+    """
+    Represents the state of our LangGraph agent.
+    
+    Attributes:
+        question: The input query/question.
+        documents: A list of retrieved document chunks.
+        generation: The final answer produced by the LLM.
+    """
+    question: str
+    documents: List[Document]
+    generation: str

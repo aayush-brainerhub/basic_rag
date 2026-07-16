@@ -1,0 +1,8 @@
+LangGraph is a library for building stateful, multi-actor applications with LLMs, built on top of (and intended to be used with) LangChain.
+It extends the LangChain Expression Language (LCEL) with the ability to coordinate multiple chains (or actors) across multiple steps of computation in a cyclic manner.
+LangGraph enables developers to build agentic workflows with loops, which is essential for more complex agent behaviors that require reflection, refinement, and decision-making.
+
+A Retrieval-Augmented Generation (RAG) pipeline is a technique used to improve the accuracy and reliability of generative AI models by fetching facts from external knowledge bases.
+First, a user asks a query. Then, a retriever searches a vector database for relevant information.
+Next, the original question and the retrieved documents are combined into a prompt.
+Finally, the language model uses this prompt to generate a grounded and context-aware answer.
