@@ -1,4 +1,4 @@
-from typing import List, TypedDict
+from typing import List, TypedDict, Optional
 from langchain_core.documents import Document
 
 class AgentState(TypedDict):
@@ -9,7 +9,11 @@ class AgentState(TypedDict):
         question: The input query/question.
         documents: A list of retrieved document chunks.
         generation: The final answer produced by the LLM.
+        route: The next node route decision ('tool' or 'rag').
     """
     question: str
     documents: List[Document]
     generation: str
+    route: Optional[str]
+    tool_calls: Optional[List[dict]]
+

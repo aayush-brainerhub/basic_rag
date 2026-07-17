@@ -1,7 +1,7 @@
 from app.graph.state import AgentState
-from app.retrieval.retriever import retrieve_documents
+from app.retrieval.retriever import Retriever
 from app.retrieval.reranker import rerank_documents
-from app.retrieval.prompt import RAG_PROMPT
+from app.retrieval.prompt import get_prompt
 from app.llm.model import get_llm
 
 def retrieve(state: AgentState) -> dict:
@@ -10,7 +10,8 @@ def retrieve(state: AgentState) -> dict:
     """
     print("---RETRIEVE---")
     question = state["question"]
-    documents = retrieve_documents(question)
+    retriever = Retriever()
+    documents = retriever.retrieve(question)
     return {"documents": documents, "question": question}
 
 def rerank(state: AgentState) -> dict:
@@ -35,7 +36,8 @@ def generate(state: AgentState) -> dict:
     context = "\n\n".join([doc.page_content for doc in documents])
     
     llm = get_llm()
-    chain = RAG_PROMPT | llm
+    prompt = get_prompt()
+    chain = prompt | llm
     
     generation = chain.invoke({"context": context, "question": question})
     
@@ -46,3 +48,62 @@ def generate(state: AgentState) -> dict:
         generation_text = str(generation)
         
     return {"generation": generation_text}
+
+
+def check_intent(state: AgentState) -> dict:
+    """
+    Analyzes the query using the LLM with bound tools to decide whether
+    to route to a tool execution or standard RAG pipeline.
+    """
+    print("---CHECK INTENT---")
+    question = state["question"]
+    
+    # Initialize the model and bind the weather tool
+    llm = get_llm()
+    from app.tools import get_weather
+    llm_with_tools = llm.bind_tools([get_weather])
+    
+    response = llm_with_tools.invoke(question)
+    
+    if response.tool_calls:
+        print(f"[Intent] Tool call detected: {response.tool_calls}")
+        return {
+            "route": "tool",
+            "tool_calls": response.tool_calls
+        }
+    else:
+        print("[Intent] No tool calls, routing to RAG workflow.")
+        return {
+            "route": "rag",
+            "tool_calls": []
+        }
+
+
+def execute_tool(state: AgentState) -> dict:
+    """
+    Executes the detected tool calls and writes the result to the generation state.
+    """
+    print("---EXECUTE TOOL---")
+    tool_calls = state.get("tool_calls", [])
+    if not tool_calls:
+        return {"generation": "No tool was called."}
+        
+    from app.tools import get_weather
+    
+    tools_map = {
+        "get_weather": get_weather
+    }
+    
+    results = []
+    for tool_call in tool_calls:
+        tool_name = tool_call["name"]
+        tool_args = tool_call["args"]
+        if tool_name in tools_map:
+            result = tools_map[tool_name].invoke(tool_args)
+            results.append(result)
+        else:
+            results.append(f"Tool {tool_name} is not supported.")
+            
+    generation = "\n\n".join(results)
+    return {"generation": generation}
+
