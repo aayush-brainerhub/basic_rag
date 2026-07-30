@@ -15,3 +15,8 @@ class DocumentSplitter:
 
     def split_documents(self, documents):
         return self.splitter.split_documents(documents)
+
+
+def split_documents(documents):
+    splitter = DocumentSplitter()
+    return splitter.split_documents(documents)

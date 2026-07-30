@@ -15,3 +15,7 @@ class Retriever:
 
     def retrieve(self, query: str):
         return self.retriever.invoke(query)
+
+
+def get_retriever():
+    return Retriever().retriever
