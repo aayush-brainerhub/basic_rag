@@ -58,10 +58,10 @@ def check_intent(state: AgentState) -> dict:
     print("---CHECK INTENT---")
     question = state["question"]
     
-    # Initialize the model and bind the weather tool
+    # Initialize the model and bind all available tools
     llm = get_llm()
-    from app.tools import get_weather
-    llm_with_tools = llm.bind_tools([get_weather])
+    from app.tools import get_weather, get_current_time, calculator
+    llm_with_tools = llm.bind_tools([get_weather, get_current_time, calculator])
     
     response = llm_with_tools.invoke(question)
     
@@ -88,10 +88,12 @@ def execute_tool(state: AgentState) -> dict:
     if not tool_calls:
         return {"generation": "No tool was called."}
         
-    from app.tools import get_weather
+    from app.tools import get_weather, get_current_time, calculator
     
     tools_map = {
-        "get_weather": get_weather
+        "get_weather": get_weather,
+        "get_current_time": get_current_time,
+        "calculator": calculator
     }
     
     results = []
@@ -100,7 +102,7 @@ def execute_tool(state: AgentState) -> dict:
         tool_args = tool_call["args"]
         if tool_name in tools_map:
             result = tools_map[tool_name].invoke(tool_args)
-            results.append(result)
+            results.append(str(result))
         else:
             results.append(f"Tool {tool_name} is not supported.")
             
