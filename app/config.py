@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     DOCUMENTS_DIR: str = "./data/documents"
     PORT: int = 8000
     HOST: str = "0.0.0.0"
+    API_KEY: Optional[str] = "default-secure-key"
+    CORS_ORIGINS: str = "*"
 
 
 settings = Settings()

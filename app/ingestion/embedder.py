@@ -12,3 +12,7 @@ class EmbeddingService:
 
     def get_embedding_model(self):
         return self.embedding_model
+
+
+def get_embedding_model():
+    return EmbeddingService().get_embedding_model()
