@@ -19,31 +19,53 @@ def get_current_time(timezone: str) -> str:
     # Simple, clear mock weather response
     return now
 
-@tool
-def calculator(expression: str):
-    """
-    Evaluate a mathematical expression safely using eval().
-    """
+import ast
+import operator
 
-    # Allowed functions and constants
-    allowed_names = {
-        "abs": abs,
-        "round": round,
-        "min": min,
-        "max": max,
-        "pow": pow,
-        "sum": sum,
-        "math": math,
+def safe_eval(node):
+    operators = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.Pow: operator.pow,
+        ast.USub: operator.neg,
+        ast.UAdd: operator.pos,
     }
+    
+    if isinstance(node, ast.Num):  # Python < 3.8
+        return node.n
+    elif isinstance(node, ast.Constant):  # Python >= 3.8
+        if isinstance(node.value, (int, float)):
+            return node.value
+        raise ValueError(f"Unsupported constant type: {type(node.value)}")
+    elif isinstance(node, ast.BinOp):
+        op_type = type(node.op)
+        if op_type not in operators:
+            raise ValueError(f"Unsupported binary operator: {op_type.__name__}")
+        left = safe_eval(node.left)
+        right = safe_eval(node.right)
+        return operators[op_type](left, right)
+    elif isinstance(node, ast.UnaryOp):
+        op_type = type(node.op)
+        if op_type not in operators:
+            raise ValueError(f"Unsupported unary operator: {op_type.__name__}")
+        operand = safe_eval(node.operand)
+        return operators[op_type](operand)
+    else:
+        raise ValueError(f"Unsupported expression node: {type(node).__name__}")
 
+@tool
+def calculator(expression: str) -> str:
+    """
+    Evaluate a mathematical expression safely.
+    """
     try:
-        result = eval(
-            expression,
-            {"__builtins__": {}},  # Disable built-in functions
-            allowed_names,
-        )
-        return result
+        expr_clean = expression.strip()
+        node = ast.parse(expr_clean, mode="eval")
+        result = safe_eval(node.body)
+        return str(result)
     except Exception as e:
-        return f"Error: {e}"
+        return f"Error: {str(e)}"
 
     
