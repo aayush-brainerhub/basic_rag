@@ -58,7 +58,9 @@ def safe_eval(node):
 @tool
 def calculator(expression: str) -> str:
     """
-    Evaluate a mathematical expression safely.
+    Evaluate a mathematical expression. The input must be a pure numeric expression 
+    containing only numbers and operators (e.g. '2 + 2', '100 / 5'). Do not call this tool 
+    for text queries, business metrics, variables, or names (e.g. 'company_revenue').
     """
     try:
         expr_clean = expression.strip()
