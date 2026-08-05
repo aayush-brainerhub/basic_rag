@@ -16,4 +16,6 @@ class AgentState(TypedDict):
     generation: str
     route: Optional[str]
     tool_calls: Optional[List[dict]]
+    is_safe: Optional[bool]
+    is_grounded: Optional[bool]
 
